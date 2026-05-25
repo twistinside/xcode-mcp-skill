@@ -1,0 +1,11 @@
+interface:
+  display_name: "Xcode MCP"
+  short_description: "Use Xcode's built-in MCP server"
+  default_prompt: "Use $xcode-mcp-skill to build, test, inspect, and edit an Xcode project through Xcode's built-in MCP server."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "xcode"
+      description: "Xcode built-in MCP server"
+policy:
+  allow_implicit_invocation: true
