@@ -1,6 +1,6 @@
 ---
 name: xcode-mcp-skill
-description: "Use for any Xcode MCP interaction: setting up or troubleshooting Xcode's built-in MCP server with xcrun mcpbridge; configuring clients such as Codex, Claude Code, Cursor, VS Code, or Gemini CLI; choosing Xcode windows and tab identifiers; using Xcode MCP tools such as XcodeRead, XcodeUpdate, BuildProject, RunAllTests, RunSomeTests, RenderPreview, ExecuteSnippet, DocumentationSearch, build logs, diagnostics, file operations, previews, snippets, tests, and workflow loops."
+description: "Use for any Xcode project or app build, test build, compile check, build verification, Xcode validation, or request that would otherwise run xcodebuild. Also use for any Xcode MCP interaction: setting up or troubleshooting Xcode's built-in MCP server with xcrun mcpbridge; configuring clients such as Codex, Claude Code, Cursor, VS Code, or Gemini CLI; choosing Xcode windows and tab identifiers; using Xcode MCP tools such as XcodeRead, XcodeUpdate, BuildProject, RunAllTests, RunSomeTests, RenderPreview, ExecuteSnippet, DocumentationSearch, build logs, diagnostics, file operations, previews, snippets, tests, and workflow loops."
 ---
 
 # Xcode MCP
@@ -17,6 +17,8 @@ Read only the reference needed for the current task:
 
 ## Core Rules
 
+For any Xcode project or app build, use Xcode MCP first. Do not default to `xcodebuild`, including commands like `xcodebuild -project ... -scheme ... build 2>&1`, when `BuildProject` is available. Use `BuildProject`, then inspect failures with `GetBuildLog` and `XcodeListNavigatorIssues`.
+
 Call `XcodeListWindows` first unless the user already supplied a current `tabIdentifier`. Most Xcode MCP tools require a tab identifier, and stale or wrong identifiers are a common failure mode.
 
 Treat Xcode project paths as distinct from filesystem paths. Prefer Xcode MCP file tools for files in the project navigator because they see Xcode's project view, generated files, and resolved packages. Use normal filesystem tools for files outside the Xcode project.
@@ -32,5 +34,5 @@ After making changes, report which Xcode validation actually ran and what remain
 ## Conflict Resolution
 
 - MCP-specific interaction, `mcpbridge`, MCP tool calls, tab identifiers, and `DocumentationSearch` tool invocation belong here.
-- Xcode environment problems such as stale Derived Data, simulator state, signing environment, zombie processes, or build failures diagnosed via CLI belong to a build/debugging skill if one is available.
+- Xcode environment problems such as stale Derived Data, simulator state, signing environment, zombie processes, or build failures diagnosed via CLI belong to a build/debugging skill if one is available. Still attempt ordinary Xcode app builds through MCP first unless the user explicitly requests CLI behavior or MCP is unavailable.
 - Apple's bundled for-LLM guides and non-MCP documentation workflows belong to an Apple documentation skill if one is available.

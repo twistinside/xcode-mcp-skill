@@ -2,6 +2,19 @@
 
 Core principle: Xcode MCP gives programmatic IDE access. Use workflow loops, not isolated tool calls.
 
+## Build Default
+
+Use Xcode MCP for any Xcode project or app build by default. If the next step would be an `xcodebuild ... build`, `xcodebuild ... test`, or shell command that captures build output, stop and use the MCP workflow instead.
+
+Default build sequence:
+
+1. `XcodeListWindows` to get the correct `tabIdentifier`.
+2. `BuildProject(tabIdentifier)` to build the active Xcode scheme and destination.
+3. `GetBuildLog(tabIdentifier, severity: "error")` for structured build failures.
+4. `XcodeListNavigatorIssues(tabIdentifier, severity: "error")` for canonical IDE diagnostics.
+
+Use CLI build commands only when the user explicitly asks for CLI output, when no usable Xcode MCP connection or open workspace exists, or when diagnosing environment-level problems outside MCP's scope after the MCP build path has been considered.
+
 ## Window Targeting
 
 Always call `XcodeListWindows` first unless the user provided a fresh `tabIdentifier`.
@@ -109,7 +122,7 @@ Use `XcodeMV` without confirmation only for clearly requested, low-risk copy ope
 
 ## Prefer MCP Over Common CLI Commands
 
-Use Xcode MCP counterparts when the task depends on Xcode's active IDE state, selected scheme, destination, test plan, Issue Navigator, previews, or project navigator membership.
+Use Xcode MCP counterparts when the task depends on Xcode's active IDE state, selected scheme, destination, test plan, Issue Navigator, previews, project navigator membership, or any ordinary Xcode project/app build.
 
 | Avoid as the default | Prefer | Why |
 | --- | --- | --- |
@@ -122,7 +135,7 @@ Use Xcode MCP counterparts when the task depends on Xcode's active IDE state, se
 | Creating files with shell writes when the file must join the project | `XcodeWrite` | Adds new files to Xcode's project structure. |
 | Moving, renaming, or deleting project files with shell commands | `XcodeMV` or `XcodeRM` after confirmation | Keeps Xcode's project structure aware of the operation. |
 
-Do not frame these commands as forbidden. Use CLI commands when the user explicitly asks for CLI output, when debugging environment issues outside MCP's scope, when operating on files outside the Xcode project, or when no Xcode window/project is available.
+Do not frame these commands as universally forbidden, but for app build validation they are not the default. Use CLI commands when the user explicitly asks for CLI output, when debugging environment issues outside MCP's scope, when operating on files outside the Xcode project, or when no Xcode MCP connection/window/project is available.
 
 ## Execute Snippets
 
